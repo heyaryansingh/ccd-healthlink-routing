@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GroceryListInput",
+  "type": "object",
+  "required": ["grocery_list_id", "customer", "items", "delivery_window"],
+  "properties": {
+    "grocery_list_id": { "type": "string" },
+    "meal_plan_id": { "type": ["string", "null"] },
+    "customer": {
+      "type": "object",
+      "required": ["customer_id", "name", "delivery_address"],
+      "properties": {
+        "customer_id": { "type": "string" },
+        "name": { "type": "string" },
+        "allergies": { "type": "array", "items": { "type": "string" } },
+        "dietary_preferences": { "type": "array", "items": { "type": "string" } },
+        "delivery_address": {
+          "type": "object",
+          "required": ["street", "city", "state", "zip"],
+          "properties": {
+            "street": { "type": "string" },
+            "city": { "type": "string" },
+            "state": { "type": "string" },
+            "zip": { "type": "string" }
+          }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item_id", "name", "category", "quantity", "unit"],
+        "properties": {
+          "item_id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "quantity": { "type": "number" },
+          "unit": { "type": "string" },
+          "notes": { "type": ["string", "null"] },
+          "substitution_ok": { "type": "boolean" }
+        }
+      }
+    },
+    "delivery_window": {
+      "type": "object",
+      "required": ["date", "time_start", "time_end"],
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "time_start": { "type": "string" },
+        "time_end": { "type": "string" }
+      }
+    }
+  }
+}

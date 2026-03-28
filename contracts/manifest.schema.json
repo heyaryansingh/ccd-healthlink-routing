@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifest",
+  "type": "object",
+  "required": ["manifest_id", "vehicle", "stops"],
+  "properties": {
+    "manifest_id": { "type": "string" },
+    "vehicle": { "type": "string" },
+    "stops": { "type": "array" }
+  }
+}

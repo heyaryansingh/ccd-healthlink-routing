@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CCD HealthLink Routing Dashboard</title>
+    <link rel="stylesheet" href="/dashboard/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">CCD Operations</p>
+          <h1>HealthLink routing control room</h1>
+          <p class="subhead">
+            Local demo pages for order intake, validation review, operational exports, and manual
+            fulfillment control. Every panel talks to the live API in real time.
+          </p>
+          <div class="hero-meta">
+            <span class="meta-chip">Live API</span>
+            <span class="meta-chip">Examples included</span>
+            <span class="meta-chip">Manual fulfillment loop</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="resetButton" class="button ghost">Reset demo</button>
+          <button id="seedRulesButton" class="button secondary">Seed default rules</button>
+          <button id="generateButton" class="button primary">Generate 5 mock orders</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Overview</h2>
+            <div class="toolbar">
+              <button id="refreshButton" class="button ghost">Refresh</button>
+              <label class="toggle">
+                <input id="autoRefresh" type="checkbox" checked />
+                <span>Auto-refresh</span>
+              </label>
+            </div>
+          </div>
+          <div id="statusGrid" class="status-grid"></div>
+          <div id="activityBanner" class="activity-banner"></div>
+        </section>
+
+        <section class="dual-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Order intake</h2>
+              <div class="toolbar">
+                <button id="loadExampleButton" class="button ghost">Load example</button>
+                <button id="submitOrderButton" class="button primary">Submit order</button>
+              </div>
+            </div>
+            <p class="hint">
+              Edit the live grocery-list payload and submit it directly into the ingest pipeline.
+            </p>
+            <textarea id="orderPayload" class="editor" spellcheck="false"></textarea>
+            <div id="createResult" class="callout"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Rules lab</h2>
+              <div class="toolbar">
+                <select id="ruleSelect" class="select"></select>
+                <button id="testRuleButton" class="button secondary">Test rule</button>
+              </div>
+            </div>
+            <div id="rulesList" class="stack-list"></div>
+            <h3 class="subsection-title">Test payload</h3>
+            <textarea id="rulePayload" class="editor editor-short" spellcheck="false"></textarea>
+            <div id="ruleTestResult" class="callout"></div>
+          </section>
+        </section>
+
+        <section class="dual-grid">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Orders</h2>
+              <div class="toolbar">
+                <select id="statusFilter" class="select">
+                  <option value="">All statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="validated">Validated</option>
+                  <option value="sourcing">Sourcing</option>
+                  <option value="packed">Packed</option>
+                  <option value="out_for_delivery">Out for delivery</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="exception">Exception</option>
+                </select>
+              </div>
+            </div>
+            <div id="ordersTable"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Order detail</h2>
+              <div class="toolbar">
+                <select id="nextStatus" class="select"></select>
+                <button id="updateStatusButton" class="button primary">Update status</button>
+              </div>
+            </div>
+            <div id="selectedOrderEmpty" class="empty">
+              Select an order from the table to inspect its validation result, items, and history.
+            </div>
+            <div id="selectedOrderView" class="detail-view hidden">
+              <div id="orderSummary" class="stack-list"></div>
+              <label class="field">
+                <span>Operator notes</span>
+                <input id="statusNotes" class="input" type="text" placeholder="Optional note for the status event" />
+              </label>
+              <h3 class="subsection-title">Validation</h3>
+              <pre id="validationResult" class="json-view"></pre>
+              <h3 class="subsection-title">Status history</h3>
+              <div id="statusHistory" class="stack-list"></div>
+            </div>
+          </section>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Exports</h2>
+            <span class="hint">Vendor, warehouse, and delivery outputs update as order states change.</span>
+          </div>
+          <div id="exportsView" class="exports-grid"></div>
+          <h3 class="subsection-title">Export preview</h3>
+          <pre id="exportsPreview" class="json-view"></pre>
+        </section>
+      </main>
+    </div>
+
+    <script src="/dashboard/app.js" defer></script>
+  </body>
+</html>

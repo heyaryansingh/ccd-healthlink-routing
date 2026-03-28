@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VendorFeed",
+  "type": "object",
+  "required": ["feed_id", "vendor_id", "vendor_name", "items", "requested_delivery"],
+  "properties": {
+    "feed_id": { "type": "string" },
+    "vendor_id": { "type": "string" },
+    "vendor_name": { "type": "string" },
+    "requested_delivery": { "type": "string", "format": "date" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["order_id", "sku", "name", "quantity", "unit", "unit_price"],
+        "properties": {
+          "order_id": { "type": "string" },
+          "sku": { "type": "string" },
+          "name": { "type": "string" },
+          "quantity": { "type": "number" },
+          "unit": { "type": "string" },
+          "unit_price": { "type": "number" },
+          "total_price": { "type": "number" }
+        }
+      }
+    }
+  }
+}

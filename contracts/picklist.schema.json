@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PickList",
+  "type": "object",
+  "required": ["picklist_id", "warehouse", "orders"],
+  "properties": {
+    "picklist_id": { "type": "string" },
+    "warehouse": { "type": "string" },
+    "orders": { "type": "array" }
+  }
+}
