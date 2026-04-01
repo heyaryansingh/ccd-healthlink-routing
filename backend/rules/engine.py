@@ -1,4 +1,9 @@
-"""Rules engine implementation."""
+"""Rules engine implementation.
+
+This module provides the core business rules evaluation engine for validating
+grocery orders against configurable rules including item restrictions,
+quantity limits, dietary warnings, and delivery cutoff times.
+"""
 
 from __future__ import annotations
 
@@ -13,7 +18,28 @@ from .conditions import evaluate_condition
 
 
 class RulesEngine:
+    """Business rules evaluation engine for grocery order validation.
+
+    Evaluates a configurable set of rules against grocery orders to identify
+    validation issues, blocked items, and suggested substitutions.
+
+    Attributes:
+        rules: List of active Rule objects sorted by priority (highest first).
+
+    Example:
+        >>> engine = RulesEngine(active_rules)
+        >>> result = engine.evaluate(grocery_list)
+        >>> if result.status == "failed":
+        ...     handle_validation_failure(result.issues)
+    """
+
     def __init__(self, rules: list[Rule]) -> None:
+        """Initialize the rules engine with a list of rules.
+
+        Args:
+            rules: List of Rule objects. Only active rules are retained,
+                   sorted by priority in descending order.
+        """
         self.rules = sorted((rule for rule in rules if rule.active), key=lambda rule: rule.priority, reverse=True)
 
     def evaluate(self, grocery_list: GroceryListInput) -> ValidationResult:
