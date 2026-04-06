@@ -1,4 +1,22 @@
-"""Shared API dependencies and service helpers."""
+"""Shared API dependencies and service helpers.
+
+This module provides core dependency injection and business logic helpers
+for the CCD-HealthLink routing API. It centralizes order processing,
+rule management, and export generation.
+
+Functions:
+    repository: Get the active data repository instance.
+    list_rules: Retrieve all active routing rules, seeding defaults if empty.
+    refresh_exports: Regenerate vendor feeds, picklists, and manifests.
+    process_new_order: Create and validate a new order from grocery list input.
+    get_order_or_404: Retrieve an order by ID or raise HTTP 404.
+    transition_order: Update order status with validation and event logging.
+
+Example:
+    >>> from api.deps import process_new_order, get_order_or_404
+    >>> order = process_new_order(grocery_list_input)
+    >>> retrieved = get_order_or_404(order.order_id)
+"""
 
 from __future__ import annotations
 
@@ -15,10 +33,21 @@ from services import get_repository
 
 
 def repository():
+    """Get the active data repository instance.
+
+    Returns:
+        Repository: The configured repository for data persistence.
+    """
     return get_repository()
 
 
 def list_rules() -> list[Rule]:
+    """Retrieve all active routing rules, seeding defaults if empty.
+
+    Returns:
+        list[Rule]: List of validated Rule instances. Seeds default rules
+            on first call if repository is empty.
+    """
     repo = repository()
     rules = [Rule.model_validate(rule) for rule in repo.list_rules()]
     if rules:
@@ -30,6 +59,15 @@ def list_rules() -> list[Rule]:
 
 
 def refresh_exports() -> dict:
+    """Regenerate vendor feeds, picklists, and manifests for active orders.
+
+    Processes all orders with status VALIDATED through DELIVERED and
+    generates fresh export documents.
+
+    Returns:
+        dict: Contains 'vendor_feeds', 'picklist', 'manifest', and 'csv' keys
+            with the generated export data.
+    """
     repo = repository()
     active_orders = [
         Order.model_validate(order)
@@ -51,6 +89,17 @@ def refresh_exports() -> dict:
 
 
 def process_new_order(grocery_list: GroceryListInput) -> Order:
+    """Create and validate a new order from grocery list input.
+
+    Generates a unique order ID, runs validation through the rules engine,
+    logs a status event, and refreshes exports.
+
+    Args:
+        grocery_list: Input containing items, customer info, and delivery preferences.
+
+    Returns:
+        Order: The newly created and validated order.
+    """
     repo = repository()
     order = create_order_from_grocery_list(f"ord_{uuid4().hex[:8]}", grocery_list)
     repo.save_order(order.model_dump(mode="json"))
@@ -71,6 +120,17 @@ def process_new_order(grocery_list: GroceryListInput) -> Order:
 
 
 def get_order_or_404(order_id: str) -> Order:
+    """Retrieve an order by ID or raise HTTP 404.
+
+    Args:
+        order_id: Unique order identifier.
+
+    Returns:
+        Order: The validated order instance.
+
+    Raises:
+        HTTPException: 404 if order not found.
+    """
     repo = repository()
     order = repo.get_order(order_id)
     if not order:
@@ -79,6 +139,23 @@ def get_order_or_404(order_id: str) -> Order:
 
 
 def transition_order(order: Order, new_status: OrderStatus, updated_by: str, notes: str | None) -> Order:
+    """Update order status with validation and event logging.
+
+    Validates the status transition against allowed state machine rules,
+    updates the order, logs a status event, and refreshes exports.
+
+    Args:
+        order: The order to update.
+        new_status: Target status to transition to.
+        updated_by: Identifier of user/system making the change.
+        notes: Optional notes about the transition.
+
+    Returns:
+        Order: The updated order with new status.
+
+    Raises:
+        HTTPException: 400 if transition is not allowed by state machine.
+    """
     repo = repository()
     allowed = {
         OrderStatus.PENDING: {OrderStatus.VALIDATED, OrderStatus.EXCEPTION},
